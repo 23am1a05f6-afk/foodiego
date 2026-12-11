@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Restaurants - Admin{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="section-title">Restaurants and menus</h1>
+  {% set active = 'restaurants' %}{% include "admin/_nav.html" %}
+
+  <div class="admin-split">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Restaurant</th><th>Cuisine</th><th>Rating</th><th>Items</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for r in restaurants %}
+          <tr>
+            <td>{{ r.emoji }} {{ r.name }}</td>
+            <td>{{ r.cuisine }}</td>
+            <td>{{ r.rating }}</td>
+            <td>{{ r.item_count }}</td>
+            <td>{{ 'Visible' if r.is_active else 'Hidden' }}</td>
+            <td class="actions">
+              <a class="btn btn-outline btn-sm" href="{{ url_for('admin_menu', rid=r.id) }}">Edit menu</a>
+              <form method="post" action="{{ url_for('admin_toggle_restaurant', rid=r.id) }}" class="inline-form">
+                <button class="btn btn-outline btn-sm" type="submit">{{ 'Hide' if r.is_active else 'Show' }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form class="panel" method="post">
+      <h2>Add a restaurant</h2>
+      <label for="name">Name</label>
+      <input class="input" id="name" name="name" required>
+      <label for="cuisine">Cuisines (comma separated)</label>
+      <input class="input" id="cuisine" name="cuisine" placeholder="Thai, Asian" required>
+      <label for="description">Short description</label>
+      <input class="input" id="description" name="description">
+      <label for="address">Address</label>
+      <input class="input" id="address" name="address">
+      <div class="two-col">
+        <div><label for="emoji">Emoji</label><input class="input" id="emoji" name="emoji" placeholder="🍜"></div>
+        <div><label for="rating">Rating (1-5)</label><input class="input" id="rating" name="rating" type="number" step="0.1" min="1" max="5" value="4.0"></div>
+        <div><label for="delivery_time">Delivery (min)</label><input class="input" id="delivery_time" name="delivery_time" type="number" min="5" value="30"></div>
+        <div><label for="cost_for_two">Cost for two (₹)</label><input class="input" id="cost_for_two" name="cost_for_two" type="number" min="0" value="400"></div>
+      </div>
+      <button class="btn btn-block" type="submit">Add restaurant</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} menu - Admin{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="section-title">{{ r.emoji }} {{ r.name }} · menu</h1>
+  {% set active = 'restaurants' %}{% include "admin/_nav.html" %}
+  <p><a href="{{ url_for('admin_restaurants') }}">← Back to restaurants</a></p>
+
+  <div class="admin-split">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Type</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for i in items %}
+          <tr>
+            <td>{{ i.name }}<div class="muted">{{ i.description }}</div></td>
+            <td>{{ i.category }}</td>
+            <td>{{ i.price|inr }}</td>
+            <td><span class="veg-badge {{ 'veg' if i.is_veg else 'nonveg' }}"></span></td>
+            <td>{{ 'Available' if i.is_available else 'Sold out' }}</td>
+            <td class="actions">
+              <form method="post" action="{{ url_for('admin_toggle_item', item_id=i.id) }}" class="inline-form">
+                <button class="btn btn-outline btn-sm" type="submit">{{ 'Mark sold out' if i.is_available else 'Mark available' }}</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_delete_item', item_id=i.id) }}" class="inline-form"
+                    onsubmit="return confirm('Delete {{ i.name|replace("'", "") }}?');">
+                <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted">No items yet. Add the first one.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <form class="panel" method="post">
+      <h2>Add a menu item</h2>
+      <label for="name">Item name</label>
+      <input class="input" id="name" name="name" required>
+      <label for="category">Category</label>
+      <input class="input" id="category" name="category" placeholder="Starters, Main Course, Desserts">
+      <label for="price">Price (₹)</label>
+      <input class="input" id="price" name="price" type="number" step="0.01" min="1" required>
+      <label for="description">Description</label>
+      <input class="input" id="description" name="description">
+      <label for="is_veg">Type</label>
+      <select class="input" id="is_veg" name="is_veg">
+        <option value="1">Vegetarian</option>
+        <option value="0">Non-vegetarian</option>
+      </select>
+      <button class="btn btn-block" type="submit">Add item</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

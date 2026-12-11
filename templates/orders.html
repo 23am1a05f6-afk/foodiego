@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My orders - FoodieGo{% endblock %}
+{% block content %}
+<div class="container section narrow">
+  <h1 class="section-title">My orders</h1>
+  {% if not orders %}
+  <div class="empty">
+    <h3>No orders yet</h3>
+    <p>When you place an order, it will show up here.</p>
+    <a href="{{ url_for('index') }}" class="btn">Find something to eat</a>
+  </div>
+  {% endif %}
+
+  {% for o in orders %}
+  <article class="panel order">
+    <div class="order-head">
+      <div class="order-emoji">{{ o.emoji }}</div>
+      <div>
+        <h2>{{ o.restaurant_name }}</h2>
+        <div class="muted">Order #{{ o.id }} · {{ o.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+      </div>
+      <span class="status status-{{ o.status|lower|replace(' ', '-') }}">{{ o.status }}</span>
+    </div>
+    <ul class="order-items">
+      {% for i in o['items'] %}
+      <li><span>{{ i.quantity }} × {{ i.item_name }}</span><span>{{ (i.price * i.quantity)|inr }}</span></li>
+      {% endfor %}
+    </ul>
+    <div class="order-foot">
+      <div class="muted">Delivering to: {{ o.delivery_address }}<br>Paid by: {{ o.payment_method }}</div>
+      <div class="order-total">
+        <span class="muted">Total (incl. delivery and tax)</span>
+        <strong>{{ o.total|inr }}</strong>
+      </div>
+    </div>
+    {% if o.status == 'Placed' %}
+    <form method="post" action="{{ url_for('cancel_order', order_id=o.id) }}"
+          onsubmit="return confirm('Cancel this order?');">
+      <button class="btn btn-outline btn-sm" type="submit">Cancel order</button>
+    </form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard - FoodieGo{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="section-title">Admin dashboard</h1>
+  {% set active = 'dashboard' %}{% include "admin/_nav.html" %}
+
+  <div class="stats">
+    <div class="stat"><strong>{{ stats.orders }}</strong><span>Total orders</span></div>
+    <div class="stat"><strong>{{ stats.revenue|inr }}</strong><span>Revenue (excl. cancelled)</span></div>
+    <div class="stat"><strong>{{ stats.restaurants }}</strong><span>Restaurants</span></div>
+    <div class="stat"><strong>{{ stats.users }}</strong><span>Customers</span></div>
+  </div>
+
+  <h2 class="sub-title">Recent orders</h2>
+  {% if not orders %}
+    <div class="empty"><h3>No orders yet</h3><p>Orders placed by customers will appear here.</p></div>
+  {% else %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Restaurant</th><th>Items</th><th>Total</th><th>Placed</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>{{ o.customer }}</td>
+          <td>{{ o.restaurant_name }}</td>
+          <td class="items-cell">{% for i in o['items'] %}{{ i.quantity }} × {{ i.item_name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            <div class="muted">{{ o.delivery_address }}</div></td>
+          <td>{{ o.total|inr }}</td>
+          <td>{{ o.created_at.strftime('%d %b, %I:%M %p') }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_order_status', order_id=o.id) }}" class="inline-form">
+              <select name="status" class="input input-sm status-select" onchange="this.form.submit()">
+                {% for s in statuses %}<option {% if s == o.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

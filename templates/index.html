@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not q and not cuisine %}
+<section class="hero">
+  <div class="container hero-inner">
+    <h1>Hungry? Get your favourite food delivered.</h1>
+    <p>Biryani, dosa, pizza, noodles and more from restaurants around you.</p>
+    <form class="hero-search" action="{{ url_for('index') }}" method="get">
+      <input type="text" name="q" placeholder="Try &quot;biryani&quot;, &quot;pizza&quot; or &quot;Dosa Corner&quot;" aria-label="Search food">
+      <button type="submit" class="btn">Search</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<div class="container section">
+  <div class="chips">
+    <a class="chip {% if not cuisine %}active{% endif %}" href="{{ url_for('index', q=q, sort=sort) }}">All</a>
+    {% for c in cuisines %}
+      <a class="chip {% if cuisine == c %}active{% endif %}" href="{{ url_for('index', cuisine=c, q=q, sort=sort) }}">{{ c }}</a>
+    {% endfor %}
+  </div>
+
+  {% if q %}
+    <h2 class="section-title">Results for "{{ q }}"</h2>
+  {% endif %}
+
+  {% if dishes %}
+    <h3 class="sub-title">Dishes</h3>
+    <div class="dish-grid">
+      {% for d in dishes %}
+      <a class="dish-card" href="{{ url_for('restaurant', rid=d.restaurant_id) }}">
+        <span class="veg-badge {{ 'veg' if d.is_veg else 'nonveg' }}"></span>
+        <div>
+          <strong>{{ d.name }}</strong>
+          <div class="muted">{{ d.restaurant_name }}</div>
+        </div>
+        <span class="price">{{ d.price|inr }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="list-head">
+    <h2 class="section-title">{{ 'Matching restaurants' if q else 'Restaurants near you' }}
+      <span class="muted count">{{ restaurants|length }}</span></h2>
+    <div class="sorts">
+      <span class="muted">Sort by</span>
+      <a class="pill {% if sort == 'rating' %}active{% endif %}" href="{{ url_for('index', q=q, cuisine=cuisine, sort='rating') }}">Rating</a>
+      <a class="pill {% if sort == 'time' %}active{% endif %}" href="{{ url_for('index', q=q, cuisine=cuisine, sort='time') }}">Delivery time</a>
+      <a class="pill {% if sort == 'cost' %}active{% endif %}" href="{{ url_for('index', q=q, cuisine=cuisine, sort='cost') }}">Cost</a>
+    </div>
+  </div>
+
+  {% if restaurants %}
+  <div class="grid">
+    {% for r in restaurants %}
+    <a class="card" href="{{ url_for('restaurant', rid=r.id) }}">
+      <div class="card-img grad-{{ r.id % 6 }}"><span>{{ r.emoji }}</span>
+        <em class="time-tag">{{ r.delivery_time }} min</em></div>
+      <div class="card-body">
+        <div class="card-row">
+          <h3>{{ r.name }}</h3>
+          <span class="rating">{{ r.rating }} ★</span>
+        </div>
+        <div class="card-row muted">
+          <span>{{ r.cuisine }}</span>
+          <span>{{ r.cost_for_two|inr }} for two</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <h3>No restaurants found</h3>
+    <p>Try a different dish or cuisine, or clear your filters.</p>
+    <a href="{{ url_for('index') }}" class="btn">Show all restaurants</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

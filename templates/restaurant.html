@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} - FoodieGo{% endblock %}
+{% block content %}
+<section class="rest-head grad-{{ r.id % 6 }}">
+  <div class="container rest-head-inner">
+    <div class="rest-emoji">{{ r.emoji }}</div>
+    <div>
+      <h1>{{ r.name }}</h1>
+      <p>{{ r.cuisine }}</p>
+      <p class="rest-address">{{ r.address }}</p>
+      {% if r.description %}<p>{{ r.description }}</p>{% endif %}
+    </div>
+    <div class="rest-stats">
+      <div><span class="rating big">{{ r.rating }} ★</span><small>Rating</small></div>
+      <div><strong>{{ r.delivery_time }} min</strong><small>Delivery</small></div>
+      <div><strong>{{ r.cost_for_two|inr }}</strong><small>For two</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="container section menu-layout">
+  <aside class="menu-nav">
+    <h4>Menu</h4>
+    {% for category, items in menu.items() %}
+      <a href="#cat-{{ loop.index }}">{{ category }} <span class="muted">{{ items|length }}</span></a>
+    {% endfor %}
+  </aside>
+
+  <div class="menu-main">
+    <label class="veg-toggle"><input type="checkbox" id="vegOnly"> Veg only</label>
+
+    {% for category, items in menu.items() %}
+    <section class="menu-section" id="cat-{{ loop.index }}">
+      <h2>{{ category }}</h2>
+      {% for item in items %}
+      <div class="menu-item" data-veg="{{ item.is_veg }}">
+        <div class="mi-info">
+          <span class="veg-badge {{ 'veg' if item.is_veg else 'nonveg' }}"></span>
+          <h3>{{ item.name }}</h3>
+          <div class="price">{{ item.price|inr }}</div>
+          <p class="muted">{{ item.description }}</p>
+        </div>
+        <div class="mi-action" data-item="{{ item.id }}">
+          {% set qty = qtys.get(item.id, 0) %}
+          <button class="btn-add" data-add="{{ item.id }}" {% if qty %}hidden{% endif %}>Add</button>
+          <div class="stepper" {% if not qty %}hidden{% endif %}>
+            <button data-dec="{{ item.id }}" aria-label="Remove one">−</button>
+            <span class="qty">{{ qty }}</span>
+            <button data-inc="{{ item.id }}" aria-label="Add one">+</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% else %}
+      <div class="empty"><h3>This menu is empty</h3><p>Check back soon.</p></div>
+    {% endfor %}
+  </div>
+</div>
+
+<a id="cartBar" class="cart-bar" href="{{ url_for('cart') }}" hidden>
+  <span id="cartBarText"></span><span>View cart</span>
+</a>
+{% endblock %}

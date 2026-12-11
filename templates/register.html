@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign up - FoodieGo{% endblock %}
+{% block content %}
+<div class="container auth-wrap">
+  <form class="form-card" method="post" novalidate>
+    <h1>Create your account</h1>
+    <p class="muted">Order from your favourite restaurants in minutes.</p>
+    <label for="name">Full name</label>
+    <input class="input" id="name" name="name" value="{{ form.get('name', '') }}" required autofocus>
+    <label for="email">Email</label>
+    <input class="input" id="email" type="email" name="email" value="{{ form.get('email', '') }}" required>
+    <label for="phone">Phone (optional)</label>
+    <input class="input" id="phone" name="phone" value="{{ form.get('phone', '') }}">
+    <label for="password">Password (min 6 characters)</label>
+    <input class="input" id="password" type="password" name="password" required>
+    <label for="confirm">Confirm password</label>
+    <input class="input" id="confirm" type="password" name="confirm" required>
+    <button class="btn btn-block" type="submit">Create account</button>
+    <p class="form-foot">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </form>
+</div>
+{% endblock %}

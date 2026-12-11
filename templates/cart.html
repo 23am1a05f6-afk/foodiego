@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Your cart - FoodieGo{% endblock %}
+{% block content %}
+<div class="container section" data-reload="1">
+  <h1 class="section-title">Your cart</h1>
+
+  {% if not items %}
+  <div class="empty">
+    <h3>Your cart is empty</h3>
+    <p>Add something tasty from a restaurant menu.</p>
+    <a href="{{ url_for('index') }}" class="btn">Browse restaurants</a>
+  </div>
+  {% else %}
+  <div class="cart-layout">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="muted">Ordering from</span>
+          <h2><a href="{{ url_for('restaurant', rid=restaurant.id) }}">{{ restaurant.name }}</a></h2>
+        </div>
+        <form method="post" action="{{ url_for('cart_clear') }}">
+          <button class="link-btn" type="submit">Clear cart</button>
+        </form>
+      </div>
+      {% for i in items %}
+      <div class="cart-row">
+        <span class="veg-badge {{ 'veg' if i.is_veg else 'nonveg' }}"></span>
+        <div class="cart-name">{{ i.name }}<div class="muted">{{ i.price|inr }} each</div></div>
+        <div class="mi-action" data-item="{{ i.id }}">
+          <div class="stepper">
+            <button data-dec="{{ i.id }}" aria-label="Remove one">−</button>
+            <span class="qty">{{ i.qty }}</span>
+            <button data-inc="{{ i.id }}" aria-label="Add one">+</button>
+          </div>
+        </div>
+        <div class="line-total">{{ i.line_total|inr }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <h2>Bill details</h2>
+      <div class="bill-row"><span>Item total</span><span>{{ bill.subtotal|inr }}</span></div>
+      <div class="bill-row"><span>Delivery fee</span><span>{{ bill.delivery|inr }}</span></div>
+      <div class="bill-row"><span>Taxes (5%)</span><span>{{ bill.tax|inr }}</span></div>
+      <div class="bill-row bill-total"><span>To pay</span><span>{{ bill.total|inr }}</span></div>
+
+      {% if session.get('user_id') %}
+      <form method="post" action="{{ url_for('checkout') }}">
+        <label for="address">Delivery address</label>
+        <textarea class="input" id="address" name="address" rows="3" required
+                  placeholder="House no., street, area, landmark"></textarea>
+        <label for="payment">Payment method</label>
+        <select class="input" id="payment" name="payment">
+          {% for p in payments %}<option>{{ p }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-block" type="submit">Place order · {{ bill.total|inr }}</button>
+      </form>
+      {% else %}
+      <p class="muted">Log in to choose an address and place your order.</p>
+      <a class="btn btn-block" href="{{ url_for('login', next=url_for('cart')) }}">Log in to continue</a>
+      <p class="form-foot">No account? <a href="{{ url_for('register') }}">Sign up</a></p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

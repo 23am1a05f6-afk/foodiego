@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - FoodieGo{% endblock %}
+{% block content %}
+<div class="container section">
+  <div class="empty">
+    <h3>{{ code }}: {{ message }}</h3>
+    <a href="{{ url_for('index') }}" class="btn">Back to home</a>
+  </div>
+</div>
+{% endblock %}

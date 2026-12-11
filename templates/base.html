@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FoodieGo - Order food online{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="logo">foodie<span>go</span></a>
+      <form class="nav-search" action="{{ url_for('index') }}" method="get">
+        <input type="text" name="q" placeholder="Search for a restaurant, cuisine or dish"
+               value="{{ request.args.get('q', '') }}" aria-label="Search">
+        <button type="submit">Search</button>
+      </form>
+      <nav class="nav-links">
+        {% if session.get('role') == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('orders') }}">My orders</a>
+          <span class="nav-user">{{ session['user_name'] }}</span>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a href="{{ url_for('register') }}" class="btn btn-sm">Sign up</a>
+        {% endif %}
+        <a href="{{ url_for('cart') }}" class="cart-link">Cart
+          <span id="cartCount" class="badge" {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container flashes">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="container">FoodieGo is a learning project inspired by food delivery apps. Payments are simulated.</div>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
